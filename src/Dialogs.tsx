@@ -76,17 +76,25 @@ export function WheelEditor({ wheel, onSave, onClose }: {
 }) {
   const [initial] = useState(() => wheel ?? wheelFromLabels('🎲', '', ['', '']))
   const [emoji, setEmoji] = useState(initial.emoji)
+  const [emojiOpen, setEmojiOpen] = useState(false)
   const [title, setTitle] = useState(initial.title)
   const [items, setItems] = useState<DraftItem[]>(() => initial.items.map((item) => ({ ...item, weight: String(item.weight) })))
   const [openColor, setOpenColor] = useState<string>()
   const [error, setError] = useState('')
   const [focusId, setFocusId] = useState<string>()
+  const emojiToggle = useRef<HTMLButtonElement>(null)
   const fields = useRef(new Map<string, HTMLInputElement>())
   const total = items.reduce((sum, item) => sum + (validWeight(Number(item.weight)) ? Number(item.weight) : 0), 0)
+  const currentEmoji = emoji.trim() || '🎲'
 
   useEffect(() => {
     if (focusId) fields.current.get(focusId)?.focus()
   }, [focusId])
+
+  function closeEmojiPanel() {
+    setEmojiOpen(false)
+    emojiToggle.current?.focus()
+  }
 
   function changeItem(id: string, patch: Partial<DraftItem>) {
     setItems((before) => before.map((item) => item.id === id ? { ...item, ...patch } : item))
@@ -120,7 +128,7 @@ export function WheelEditor({ wheel, onSave, onClose }: {
       return
     }
     onSave({
-      id: initial.id, title: title.trim(), emoji: emoji.trim() || '🎲',
+      id: initial.id, title: title.trim(), emoji: currentEmoji,
       items: items.map((item) => ({ ...item, label: item.label.trim(), weight: Number(item.weight) })),
     })
   }
@@ -129,23 +137,42 @@ export function WheelEditor({ wheel, onSave, onClose }: {
     <Modal title={wheel ? '编辑转盘' : '新建转盘'} kind="editor" onClose={onClose}>
       <form className="editor-form" noValidate onSubmit={save}>
         <div className="editor-scroll">
-          <div className="editor-title-row">
-            <div>
-              <label htmlFor="wheel-emoji">Emoji</label>
-              <input id="wheel-emoji" className="field emoji-input" value={emoji} maxLength={24}
-                onChange={(event) => setEmoji(event.currentTarget.value)} />
-            </div>
-            <div className="min-w-0">
-              <label htmlFor="wheel-name">转盘名称</label>
-              <input id="wheel-name" className="field" placeholder="例如：今天吃什么" value={title} maxLength={80}
+          <div onKeyDown={(event) => {
+            if (event.key === 'Escape' && emojiOpen && !event.nativeEvent.isComposing) {
+              event.preventDefault()
+              closeEmojiPanel()
+            }
+          }}>
+            <div className="editor-title-row">
+              <button ref={emojiToggle} type="button" className="field emoji-toggle"
+                aria-label={`选择 Emoji（当前：${currentEmoji}）`} aria-expanded={emojiOpen} aria-controls="editor-emoji-panel"
+                onClick={() => setEmojiOpen((open) => !open)}>
+                <span>{currentEmoji}</span><ChevronDown size={13} aria-hidden="true" />
+              </button>
+              <input id="wheel-name" className="field" aria-label="转盘名称" placeholder="例如：今天吃什么" value={title} maxLength={80}
                 onChange={(event) => { setTitle(event.currentTarget.value); setError('') }} />
             </div>
-          </div>
-          <div className="emoji-choices" aria-label="常用 Emoji">
-            {emojiChoices.map((choice) => (
-              <button key={choice} type="button" aria-label={`选用 ${choice}`} aria-pressed={emoji === choice}
-                onClick={() => setEmoji(choice)}>{choice}</button>
-            ))}
+            <div className="emoji-panel" id="editor-emoji-panel" hidden={!emojiOpen}>
+              <div className="emoji-custom-row">
+                <input className="field" aria-label="自定义 Emoji" placeholder="输入自定义 Emoji" value={emoji} maxLength={24}
+                  onChange={(event) => setEmoji(event.currentTarget.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                      event.preventDefault()
+                      closeEmojiPanel()
+                    }
+                  }} />
+                <button type="button" className="emoji-apply" aria-label="应用自定义 Emoji" onClick={closeEmojiPanel}>
+                  <Check size={18} aria-hidden="true" />
+                </button>
+              </div>
+              <div className="emoji-choices" role="group" aria-label="常用 Emoji">
+                {emojiChoices.map((choice) => (
+                  <button key={choice} type="button" aria-label={`选用 ${choice}`} aria-pressed={currentEmoji === choice}
+                    onClick={() => { setEmoji(choice); closeEmojiPanel() }}>{choice}</button>
+                ))}
+              </div>
+            </div>
           </div>
           <div className="editor-section-heading">
             <h3>转盘条目 <span>{items.length}</span></h3>

@@ -121,26 +121,45 @@ export function WheelView({ wheel, settings, drawn, onDraw, onReset, onSettings,
   }
 
   return (
-    <main className={`wheel-page${settings.withoutReplacement ? ' wheel-page-round' : ''}`}>
-      <h2 className="wheel-title"><span>{wheel.emoji}</span> {wheel.title}</h2>
-      <div className="result-slot">
-        <div key={result ? celebration : 'preview'} aria-hidden="true"
-          className={`result-label${result ? ' result-won' : ''}${spinning ? ' result-live' : ''}`}>
-          {result?.label ?? preview?.label ?? '??'}
+    <main className={`wheel-page${settings.showProbabilities ? ' wheel-page-probabilities' : ''}`}>
+      <div className="wheel-scroll" tabIndex={settings.showProbabilities ? 0 : undefined}
+        role={settings.showProbabilities ? 'region' : undefined}
+        aria-label={settings.showProbabilities ? '转盘和中奖概率' : undefined}>
+        <div className={`wheel-stage${settings.withoutReplacement ? ' wheel-stage-round' : ''}`}>
+          <h2 className="wheel-title"><span>{wheel.emoji}</span> {wheel.title}</h2>
+          <div className="result-slot">
+            <div key={result ? celebration : 'preview'} aria-hidden="true"
+              className={`result-label${result ? ' result-won' : ''}${spinning ? ' result-live' : ''}`}>
+              {result?.label ?? preview?.label ?? '??'}
+            </div>
+            <span className="sr-only" role="status">{result ? `抽中：${result.label}` : ''}</span>
+          </div>
+          <div className="wheel-space">
+            <WheelCanvas layout={layout} inactive={exhausted && !snapshot} exhausted={exhausted} settling={settling} spinning={spinning}
+              highlight={snapshot ? result?.id : undefined} onSpin={spin} rotation={rotation} rotor={rotor} />
+          </div>
+          {settings.withoutReplacement && (
+            <div className="round-controls">
+              <span role="status">{exhausted ? '本轮已抽完' : `本轮剩余 ${available.length} / ${wheel.items.length} 项`}</span>
+              <button type="button" className="reset-button" onClick={reset} disabled={spinning || !drawn.length}>
+                <RotateCcw size={14} aria-hidden="true" /> 重置本轮
+              </button>
+            </div>
+          )}
         </div>
-        <span className="sr-only" role="status">{result ? `抽中：${result.label}` : ''}</span>
+        {settings.showProbabilities && (
+          <ul className="probability-list" aria-label="各条目中奖概率">
+            {wheel.items.map((item) => (
+              <li key={item.id} className={probabilityIds.has(item.id) ? '' : 'probability-drawn'}>
+                <span className="color-dot" style={{ background: item.color }} />
+                <span className="truncate">{item.label}</span>
+                <strong>{probability(probabilityIds.has(item.id) ? item.weight : 0, total)}</strong>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-      <WheelCanvas layout={layout} inactive={exhausted && !snapshot} exhausted={exhausted} settling={settling} spinning={spinning}
-        highlight={snapshot ? result?.id : undefined} onSpin={spin} rotation={rotation} rotor={rotor} />
-      {settings.withoutReplacement && (
-        <div className="round-controls">
-          <span role="status">{exhausted ? '本轮已抽完' : `本轮剩余 ${available.length} / ${wheel.items.length} 项`}</span>
-          <button type="button" className="reset-button" onClick={reset} disabled={spinning || !drawn.length}>
-            <RotateCcw size={14} /> 重置本轮
-          </button>
-        </div>
-      )}
-      <div className="wheel-actions flex items-center justify-between">
+      <div className="wheel-actions">
         <button type="button" className="circle-button" onClick={onSettings} disabled={spinning} aria-label="转盘设置">
           <Gear aria-hidden="true" />
         </button>
@@ -148,17 +167,6 @@ export function WheelView({ wheel, settings, drawn, onDraw, onReset, onSettings,
           <SquarePen aria-hidden="true" />
         </button>
       </div>
-      {settings.showProbabilities && (
-        <ul className="probability-list" aria-label="各条目中奖概率">
-          {wheel.items.map((item) => (
-            <li key={item.id} className={probabilityIds.has(item.id) ? '' : 'probability-drawn'}>
-              <span className="color-dot" style={{ background: item.color }} />
-              <span className="truncate">{item.label}</span>
-              <strong>{probability(probabilityIds.has(item.id) ? item.weight : 0, total)}</strong>
-            </li>
-          ))}
-        </ul>
-      )}
     </main>
   )
 }
