@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <path fill="#fff" d="M0 0h512v512H0z"/>
+  <circle cx="256" cy="259" r="198" fill="#e9edf3"/>
+  <circle cx="256" cy="256" r="195" fill="#fff" stroke="#e6eaf0" stroke-width="2"/>
+  <g stroke="#fff" stroke-width="2">
+  <path fill="#EA7374" d="M256 256L174.8637 87.5188A187 187 0 0 1 337.1363 87.5188Z"/>
+  <path fill="#F2B857" d="M256 256L337.1363 87.5188A187 187 0 0 1 438.3115 214.3886Z"/>
+  <path fill="#EA82B5" d="M256 256L438.3115 214.3886A187 187 0 0 1 402.2025 372.5926Z"/>
+  <path fill="#B18BE6" d="M256 256L402.2025 372.5926A187 187 0 0 1 256.0000 443.0000Z"/>
+  <path fill="#8FD9F5" d="M256 256L256.0000 443.0000A187 187 0 0 1 109.7975 372.5926Z"/>
+  <path fill="#A3E4B5" d="M256 256L109.7975 372.5926A187 187 0 0 1 73.6885 214.3886Z"/>
+  <path fill="#F6DE78" d="M256 256L73.6885 214.3886A187 187 0 0 1 174.8637 87.5188Z"/>
+  </g>
+  <path d="m256 213 15 30h-30z" fill="#fff"/>
+  <circle cx="256" cy="256" r="36" fill="#fff"/>
+  <circle cx="256" cy="256" r="28" fill="#f4f9ff" stroke="#267bd4" stroke-width="2.5" stroke-dasharray="6 3"/>
+  <circle cx="256" cy="256" r="10.5" fill="#267bd4"/>
+</svg>
